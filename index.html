@@ -1,1 +1,791 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Deposit &amp; Request Money — Canada</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    body {
+      background-color: #FFFFFF;
+      color: #0F172A;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-step {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .snow-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03), 0 1px 2px rgba(15, 23, 42, 0.02);
+      transition: all 0.18s ease;
+    }
+    .snow-card:hover {
+      background: #F8FAFC;
+      border-color: #CBD5E1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+    .snow-card-selected {
+      background: #F8FAFC;
+      border: 1.5px solid #0F172A;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-white text-slate-900 selection:bg-sky-100 selection:text-slate-900">
+
+  <!-- Sticky Top Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-100">
+    <div class="max-w-md mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <button id="backBtn" onclick="goBack()" class="hidden w-9 h-9 rounded-full border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-700 transition" aria-label="Go back">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <button onclick="toggleChat()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-50/80 hover:bg-slate-100 text-xs font-semibold text-slate-800 transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Live Chat</span>
+        </button>
+      </div>
+
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-50/90 text-xs font-bold text-slate-900">
+        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 12h.01"/>
+        </svg>
+        <span id="walletBalance">$0.00 CAD</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-md mx-auto px-4 pt-6 pb-20">
+
+    <!-- Progress Indicator -->
+    <div class="mb-6">
+      <div class="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
+        <span id="stepLabel">Step 1 of 5 · Welcome</span>
+        <span id="stepPercent">20%</span>
+      </div>
+      <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-slate-900 rounded-full transition-all duration-300" style="width: 20%"></div>
+      </div>
+    </div>
+
+    <!-- STEP 0: Welcome & Canadian Contact Info -->
+    <section id="step0" class="animate-step space-y-5">
+      <div class="rounded-2xl bg-slate-50/70 border border-slate-200/80 p-5">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 mb-3">
+          <span>❄️</span>
+          <span>Instant Canadian Portal</span>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Welcome! Let’s get started</h1>
+        <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
+          Enter your name and Canadian mobile number to configure your request and unlock payment options.
+        </p>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Full Name -->
+        <div>
+          <label for="userName" class="block text-xs font-semibold text-slate-700 mb-1.5">Your Name</label>
+          <input
+            id="userName"
+            type="text"
+            placeholder="e.g. Jordan Taylor"
+            oninput="validateStep0()"
+            class="w-full px-4 py-3.5 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/5 transition"
+          />
+        </div>
+
+        <!-- Canadian Phone Number -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="userPhone" class="block text-xs font-semibold text-slate-700">Phone Number (Canada)</label>
+            <span id="phoneHint" class="text-[11px] font-medium text-slate-400">10 digits after +1</span>
+          </div>
+          <div class="relative flex items-center">
+            <div class="absolute left-3.5 flex items-center gap-1.5 pr-2.5 border-r border-slate-200 select-none">
+              <span class="text-base leading-none">🇨🇦</span>
+              <span class="text-sm font-bold text-slate-800">+1</span>
+            </div>
+            <input
+              id="userPhone"
+              type="tel"
+              inputmode="numeric"
+              placeholder="(416) 555-0199"
+              oninput="handlePhoneInput(this)"
+              class="w-full pl-20 pr-4 py-3.5 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/5 transition"
+            />
+          </div>
+        </div>
+
+        <!-- Optional Email for Interac e-Transfer -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="userEmail" class="block text-xs font-semibold text-slate-700">Email for Interac® Receipt <span class="text-slate-400 font-normal">(Optional)</span></label>
+          </div>
+          <input
+            id="userEmail"
+            type="email"
+            placeholder="name@example.ca"
+            class="w-full px-4 py-3.5 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/5 transition"
+          />
+        </div>
+      </div>
+
+      <button
+        id="continueBtn"
+        disabled
+        onclick="startOptions()"
+        class="w-full py-3.5 px-5 rounded-xl bg-slate-900 text-white font-semibold text-sm shadow-sm hover:bg-slate-800 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
+      >
+        <span>Continue to Options</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+        </svg>
+      </button>
+    </section>
+
+    <!-- STEP 1..3: Cascading Options -->
+    <section id="optionsSection" class="hidden space-y-6">
+      <!-- Greeting Chip -->
+      <div class="flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 border border-slate-200/80">
+        <div>
+          <p class="text-xs text-slate-500">Client Profile</p>
+          <p id="profileSummary" class="text-sm font-bold text-slate-900"></p>
+        </div>
+        <button onclick="editProfile()" class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline underline-offset-2">
+          Edit
+        </button>
+      </div>
+
+      <!-- Option 1 Block -->
+      <div id="option1Block" class="animate-step space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">Select Option 1</h2>
+          <span class="text-xs font-medium text-slate-400">Choose 1 of 4</span>
+        </div>
+        <div id="option1Grid" class="grid grid-cols-1 gap-2.5"></div>
+      </div>
+
+      <!-- Option 2 Block -->
+      <div id="option2Block" class="hidden animate-step space-y-3 pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">Select Option 2</h2>
+          <span class="text-xs font-medium text-slate-400">Choose 1 of 4</span>
+        </div>
+        <div id="option2Grid" class="grid grid-cols-1 gap-2.5"></div>
+      </div>
+
+      <!-- Option 3 Block -->
+      <div id="option3Block" class="hidden animate-step space-y-3 pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900">Select Option 3</h2>
+          <span class="text-xs font-medium text-slate-400">Choose 1 of 4</span>
+        </div>
+        <div id="option3Grid" class="grid grid-cols-1 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- STEP 4: Payment Method Selection (Snow-White Edition) -->
+    <section id="paymentSection" class="hidden animate-step space-y-5">
+      <!-- Order Summary Pill -->
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Request Summary</span>
+          <button onclick="backToOptions()" class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline underline-offset-2">
+            Change Options
+          </button>
+        </div>
+        <div id="selectedSummaryTags" class="flex flex-wrap gap-1.5"></div>
+        <div class="pt-2 border-t border-slate-200/80 flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">Total Amount Due</span>
+          <span id="totalDueDisplay" class="text-lg font-extrabold text-slate-900">$0.00 CAD</span>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-xl font-extrabold text-slate-900">How would you like to deposit?</h2>
+        <p class="text-xs text-slate-500 mt-1">Select a Canadian payment method to generate your request.</p>
+      </div>
+
+      <!-- Payment Method Cards -->
+      <div class="space-y-3">
+        <!-- 1. VISA -->
+        <button onclick="selectPaymentMethod('VISA Debit/Credit Card')" class="w-full snow-card rounded-2xl p-3.5 flex items-center justify-between text-left group">
+          <div class="flex items-center gap-3.5">
+            <div class="w-16 h-12 rounded-xl bg-slate-50 border border-slate-200/90 flex items-center justify-center shrink-0">
+              <span class="font-black italic tracking-tighter text-lg text-[#1A1F71]">VISA</span>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-slate-900">Debit/Credit Card</div>
+              <div class="text-xs text-slate-500">VISA Card</div>
+              <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                Fastest
+              </span>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+
+        <!-- 2. Interac e-Transfer Request Money (Recommended) -->
+        <button onclick="selectPaymentMethod('Interac e-Transfer® Request Money')" class="w-full snow-card rounded-2xl p-3.5 flex items-center justify-between text-left group ring-1 ring-slate-900/5">
+          <div class="flex items-center gap-3.5">
+            <div class="w-16 h-12 rounded-xl bg-[#FDB813] flex flex-col items-center justify-center shrink-0 shadow-xs">
+              <span class="text-[11px] font-extrabold text-slate-950 tracking-tight leading-none">Interac</span>
+              <span class="text-[8px] font-bold text-slate-900/80 mt-0.5">e-Transfer</span>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-slate-900 leading-snug">Interac e-Transfer® Request Money</div>
+              <div class="text-xs text-slate-500">Transfer funds via bank account</div>
+              <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                Recommended
+              </span>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-0.5 transition shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+
+        <!-- 3. Mastercard -->
+        <button onclick="selectPaymentMethod('Mastercard Debit/Credit Card')" class="w-full snow-card rounded-2xl p-3.5 flex items-center justify-between text-left group">
+          <div class="flex items-center gap-3.5">
+            <div class="w-16 h-12 rounded-xl bg-slate-50 border border-slate-200/90 flex items-center justify-center shrink-0">
+              <div class="flex items-center">
+                <span class="w-5 h-5 rounded-full bg-[#EB001B] inline-block"></span>
+                <span class="w-5 h-5 rounded-full bg-[#F79E1B]/90 -ml-2 inline-block"></span>
+              </div>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-slate-900">Debit/Credit Card</div>
+              <div class="text-xs text-slate-500">Mastercard Card</div>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+
+        <!-- 4. Apple Pay -->
+        <button onclick="selectPaymentMethod('Apple Pay')" class="w-full snow-card rounded-2xl p-3.5 flex items-center justify-between text-left group">
+          <div class="flex items-center gap-3.5">
+            <div class="w-16 h-12 rounded-xl bg-slate-50 border border-slate-200/90 flex items-center justify-center shrink-0">
+              <span class="text-sm font-bold text-slate-900 tracking-tight"> Pay</span>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-slate-900">Apple Pay</div>
+              <div class="text-xs text-slate-500">Pay in one click</div>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+
+        <!-- 5. Interac Offline Bank Transfer -->
+        <button onclick="selectPaymentMethod('Interac e-Transfer® (Offline Bank Transfer)')" class="w-full snow-card rounded-2xl p-3.5 flex items-center justify-between text-left group">
+          <div class="flex items-center gap-3.5">
+            <div class="w-16 h-12 rounded-xl bg-[#FDB813] flex flex-col items-center justify-center shrink-0">
+              <span class="text-[11px] font-extrabold text-slate-950 tracking-tight leading-none">Interac</span>
+              <span class="text-[8px] font-bold text-slate-900/80 mt-0.5">e-Transfer</span>
+            </div>
+            <div>
+              <div class="text-sm font-bold text-slate-900">Interac e-Transfer®</div>
+              <div class="text-xs text-slate-500">Transfer funds via bank account</div>
+              <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                Offline bank transfer
+              </span>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-0.5 transition shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 5: Processing & Request Money Transfer Screen -->
+    <section id="requestMoneySection" class="hidden animate-step space-y-5">
+      <!-- Loader State -->
+      <div id="transferLoader" class="rounded-2xl bg-slate-50 border border-slate-200 p-8 text-center space-y-3">
+        <div class="w-10 h-10 mx-auto rounded-full border-2 border-slate-200 border-t-slate-900 animate-spin"></div>
+        <h3 class="text-base font-bold text-slate-900">Creating Request Money Transfer...</h3>
+        <p class="text-xs text-slate-500">Generating secure Canadian payment reference and linking your profile.</p>
+      </div>
+
+      <!-- Active Request Money Receipt & Bank Portal -->
+      <div id="transferReady" class="hidden space-y-4">
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3.5">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Request Created
+              </span>
+              <h2 id="requestIdTitle" class="text-lg font-extrabold text-slate-900 mt-1.5">#REQ-84920</h2>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-slate-400 font-medium">Amount</div>
+              <div id="finalAmountBadge" class="text-xl font-extrabold text-slate-900">$0.00 CAD</div>
+            </div>
+          </div>
+
+          <!-- Details Grid -->
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between py-1">
+              <span class="text-slate-500">Recipient Name</span>
+              <span id="receiptName" class="font-semibold text-slate-900"></span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-500">Canadian Mobile</span>
+              <span id="receiptPhone" class="font-semibold text-slate-900"></span>
+            </div>
+            <div id="receiptEmailRow" class="hidden flex justify-between py-1">
+              <span class="text-slate-500">Email Notice</span>
+              <span id="receiptEmail" class="font-semibold text-slate-900"></span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-500">Selected Method</span>
+              <span id="receiptMethod" class="font-semibold text-slate-900"></span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-500">Package Selections</span>
+              <span id="receiptOptions" class="font-semibold text-slate-900 text-right"></span>
+            </div>
+          </div>
+
+          <!-- Canadian Bank Selector -->
+          <div class="pt-3 border-t border-slate-100">
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Select Your Canadian Bank to Fulfill Request</label>
+            <div class="grid grid-cols-5 gap-1.5" id="bankButtons">
+              <button onclick="selectBank(this, 'TD Canada Trust')" class="bank-btn py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-[11px] font-bold text-slate-800 transition">TD</button>
+              <button onclick="selectBank(this, 'RBC Royal Bank')" class="bank-btn py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-[11px] font-bold text-slate-800 transition">RBC</button>
+              <button onclick="selectBank(this, 'Scotiabank')" class="bank-btn py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-[11px] font-bold text-slate-800 transition">Scotia</button>
+              <button onclick="selectBank(this, 'BMO')" class="bank-btn py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-[11px] font-bold text-slate-800 transition">BMO</button>
+              <button onclick="selectBank(this, 'CIBC')" class="bank-btn py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-[11px] font-bold text-slate-800 transition">CIBC</button>
+            </div>
+            <p id="selectedBankText" class="text-[11px] text-slate-500 mt-2">Direct Interac® auto-deposit link ready.</p>
+          </div>
+
+          <!-- Copyable Request Money Link -->
+          <div class="pt-2">
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Request Money Payment Link</label>
+            <div class="flex items-center gap-2">
+              <input
+                id="paymentLinkInput"
+                type="text"
+                readonly
+                value="https://etransfer.interac.ca/req/CA-84920"
+                class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700 focus:outline-none"
+              />
+              <button onclick="copyPaymentLink()" id="copyLinkBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 shrink-0 transition">
+                Copy
+              </button>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="pt-2 grid grid-cols-2 gap-2.5">
+            <button onclick="downloadReceipt()" class="py-3 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 transition">
+              Download Receipt
+            </button>
+            <button onclick="confirmTransfer()" id="confirmTransferBtn" class="py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white transition">
+              Complete Transfer
+            </button>
+          </div>
+        </div>
+
+        <button onclick="resetAll()" class="w-full py-2.5 text-xs font-semibold text-slate-400 hover:text-slate-700 transition">
+          Start New Request
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Live Chat Modal (Snow Theme) -->
+  <div id="chatModal" class="hidden fixed inset-0 z-50 bg-slate-900/25 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white border border-slate-200 shadow-xl overflow-hidden animate-step">
+      <div class="px-4 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span class="text-xs font-bold text-slate-900">Canadian Support Desk</span>
+        </div>
+        <button onclick="toggleChat()" class="text-slate-400 hover:text-slate-800 text-sm font-bold">✕</button>
+      </div>
+      <div id="chatMessages" class="p-4 h-56 overflow-y-auto space-y-2.5 text-xs bg-white">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-slate-700">
+          Hi there! Need help choosing your options or completing an Interac e-Transfer® Request Money deposit?
+        </div>
+      </div>
+      <form onsubmit="sendChatMessage(event)" class="p-3 border-t border-slate-100 flex gap-2 bg-slate-50/50">
+        <input id="chatInput" type="text" placeholder="Type your question..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-slate-900" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Send</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+
+  <script>
+    const OPTIONS_DATA = {
+      step1: [
+        { id: 1, title: 'Option 1.1 — Starter Package', desc: 'Standard single-session configuration', price: 25 },
+        { id: 2, title: 'Option 1.2 — Plus Package', desc: 'Priority queue & extended coverage', price: 50 },
+        { id: 3, title: 'Option 1.3 — Pro Package', desc: 'Full multi-tier access with instant approval', price: 100 },
+        { id: 4, title: 'Option 1.4 — Elite Package', desc: 'Dedicated concierge & maximum limits', price: 200 }
+      ],
+      step2: [
+        { id: 1, title: 'Option 2.1 — Same-Day Delivery', desc: 'Processed within 2 hours', price: 15 },
+        { id: 2, title: 'Option 2.2 — Scheduled Window', desc: 'Flexible booking for your preferred slot', price: 10 },
+        { id: 3, title: 'Option 2.3 — Express Direct', desc: 'Immediate automated routing', price: 25 },
+        { id: 4, title: 'Option 2.4 — Weekend Priority', desc: '24/7 holiday & weekend dispatch', price: 30 }
+      ],
+      step3: [
+        { id: 1, title: 'Option 3.1 — Standard Protection', desc: 'Basic Interac® confirmation receipt', price: 5 },
+        { id: 2, title: 'Option 3.2 — Refund Guarantee', desc: '100% flexible cancellation protection', price: 15 },
+        { id: 3, title: 'Option 3.3 — SMS + Email Alerts', desc: 'Real-time Canadian carrier status updates', price: 10 },
+        { id: 4, title: 'Option 3.4 — Full VIP Bundle', desc: 'All protections + instant cash-back credit', price: 20 }
+      ]
+    };
+
+    const state = {
+      name: '',
+      phone: '',
+      email: '',
+      opt1: null,
+      opt2: null,
+      opt3: null,
+      paymentMethod: '',
+      requestId: ''
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function handlePhoneInput(input) {
+      let digits = input.value.replace(/\D/g, '');
+      if (digits.startsWith('1') && digits.length > 10) {
+        digits = digits.slice(1);
+      }
+      digits = digits.slice(0, 10);
+
+      let formatted = '';
+      if (digits.length > 0) {
+        formatted = '(' + digits.slice(0, 3);
+      }
+      if (digits.length >= 3) {
+        formatted += ') ';
+      }
+      if (digits.length > 3) {
+        formatted += digits.slice(3, 6);
+      }
+      if (digits.length >= 6) {
+        formatted += '-' + digits.slice(6, 10);
+      }
+      input.value = formatted;
+
+      const hint = document.getElementById('phoneHint');
+      if (digits.length === 10) {
+        hint.textContent = '✓ Valid Canadian number';
+        hint.className = 'text-[11px] font-semibold text-emerald-600';
+      } else {
+        hint.textContent = `${digits.length}/10 digits after +1`;
+        hint.className = 'text-[11px] font-medium text-slate-400';
+      }
+
+      validateStep0();
+    }
+
+    function validateStep0() {
+      const nameVal = document.getElementById('userName').value.trim();
+      const phoneDigits = document.getElementById('userPhone').value.replace(/\D/g, '');
+      const btn = document.getElementById('continueBtn');
+      btn.disabled = !(nameVal.length >= 2 && phoneDigits.length === 10);
+    }
+
+    function updateProgress(stepNum, label, percent) {
+      document.getElementById('stepLabel').textContent = `Step ${stepNum} of 5 · ${label}`;
+      document.getElementById('stepPercent').textContent = `${percent}%`;
+      document.getElementById('progressBar').style.width = `${percent}%`;
+      const backBtn = document.getElementById('backBtn');
+      if (stepNum > 1) {
+        backBtn.classList.remove('hidden');
+      } else {
+        backBtn.classList.add('hidden');
+      }
+    }
+
+    function getTotalAmount() {
+      return (state.opt1?.price || 0) + (state.opt2?.price || 0) + (state.opt3?.price || 0);
+    }
+
+    function updateWalletDisplay() {
+      const total = getTotalAmount();
+      document.getElementById('walletBalance').textContent = `$${total.toFixed(2)} CAD`;
+    }
+
+    function startOptions() {
+      state.name = document.getElementById('userName').value.trim();
+      state.phone = '+1 ' + document.getElementById('userPhone').value.trim();
+      state.email = document.getElementById('userEmail').value.trim();
+
+      document.getElementById('profileSummary').textContent = `${state.name} · ${state.phone}`;
+      document.getElementById('step0').classList.add('hidden');
+      document.getElementById('optionsSection').classList.remove('hidden');
+      updateProgress(2, 'Configure Options', 40);
+      renderOptionGrid('step1', 'option1Grid', 'opt1', selectOption1);
+    }
+
+    function renderOptionGrid(stepKey, containerId, stateKey, onSelectFn) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      OPTIONS_DATA[stepKey].forEach((item, index) => {
+        const isSelected = state[stateKey]?.id === item.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full p-3.5 rounded-2xl text-left flex items-center justify-between ${isSelected ? 'snow-card-selected' : 'snow-card'}`;
+        btn.onclick = () => onSelectFn(item);
+        btn.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold ${isSelected ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'}">
+              ${index + 1}
+            </span>
+            <div>
+              <div class="text-sm font-bold text-slate-900">${item.title}</div>
+              <div class="text-xs text-slate-500">${item.desc}</div>
+            </div>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${isSelected ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-800'}">
+            +$${item.price}
+          </span>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function selectOption1(item) {
+      state.opt1 = item;
+      updateWalletDisplay();
+      renderOptionGrid('step1', 'option1Grid', 'opt1', selectOption1);
+      const block2 = document.getElementById('option2Block');
+      block2.classList.remove('hidden');
+      renderOptionGrid('step2', 'option2Grid', 'opt2', selectOption2);
+      updateProgress(2, 'Option 2 Unlocked', 55);
+      block2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function selectOption2(item) {
+      state.opt2 = item;
+      updateWalletDisplay();
+      renderOptionGrid('step2', 'option2Grid', 'opt2', selectOption2);
+      const block3 = document.getElementById('option3Block');
+      block3.classList.remove('hidden');
+      renderOptionGrid('step3', 'option3Grid', 'opt3', selectOption3);
+      updateProgress(3, 'Option 3 Unlocked', 70);
+      block3.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function selectOption3(item) {
+      state.opt3 = item;
+      updateWalletDisplay();
+      renderOptionGrid('step3', 'option3Grid', 'opt3', selectOption3);
+      setTimeout(() => {
+        openPaymentStep();
+      }, 220);
+    }
+
+    function openPaymentStep() {
+      document.getElementById('optionsSection').classList.add('hidden');
+      document.getElementById('paymentSection').classList.remove('hidden');
+      updateProgress(4, 'Payment Method', 85);
+
+      const tagsContainer = document.getElementById('selectedSummaryTags');
+      tagsContainer.innerHTML = [state.opt1, state.opt2, state.opt3]
+        .map(o => `<span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700">${o.title.split('—')[0].trim()} ($${o.price})</span>`)
+        .join('');
+
+      document.getElementById('totalDueDisplay').textContent = `$${getTotalAmount().toFixed(2)} CAD`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectPaymentMethod(method) {
+      state.paymentMethod = method;
+      state.requestId = 'REQ-' + Math.floor(10000 + Math.random() * 90000);
+
+      document.getElementById('paymentSection').classList.add('hidden');
+      document.getElementById('requestMoneySection').classList.remove('hidden');
+      document.getElementById('transferLoader').classList.remove('hidden');
+      document.getElementById('transferReady').classList.add('hidden');
+      updateProgress(5, 'Request Money', 100);
+
+      setTimeout(() => {
+        document.getElementById('transferLoader').classList.add('hidden');
+        document.getElementById('transferReady').classList.remove('hidden');
+
+        const total = getTotalAmount().toFixed(2);
+        document.getElementById('requestIdTitle').textContent = `#${state.requestId}`;
+        document.getElementById('finalAmountBadge').textContent = `$${total} CAD`;
+        document.getElementById('receiptName').textContent = state.name;
+        document.getElementById('receiptPhone').textContent = state.phone;
+
+        if (state.email) {
+          document.getElementById('receiptEmailRow').classList.remove('hidden');
+          document.getElementById('receiptEmail').textContent = state.email;
+        } else {
+          document.getElementById('receiptEmailRow').classList.add('hidden');
+        }
+
+        document.getElementById('receiptMethod').textContent = state.paymentMethod;
+        document.getElementById('receiptOptions').textContent = `${state.opt1.title.split('—')[0].trim()}, ${state.opt2.title.split('—')[0].trim()}, ${state.opt3.title.split('—')[0].trim()}`;
+        document.getElementById('paymentLinkInput').value = `https://etransfer.interac.ca/req/${state.requestId}?amt=${total}&cur=CAD`;
+      }, 1100);
+    }
+
+    function selectBank(btn, bankName) {
+      document.querySelectorAll('.bank-btn').forEach(b => {
+        b.classList.remove('border-slate-900', 'bg-slate-900', 'text-white');
+        b.classList.add('border-slate-200', 'bg-slate-50', 'text-slate-800');
+      });
+      btn.classList.remove('border-slate-200', 'bg-slate-50', 'text-slate-800');
+      btn.classList.add('border-slate-900', 'bg-slate-900', 'text-white');
+      document.getElementById('selectedBankText').textContent = `Connected to ${bankName} Interac e-Transfer® gateway.`;
+      showToast(`${bankName} selected`);
+    }
+
+    function copyPaymentLink() {
+      const input = document.getElementById('paymentLinkInput');
+      navigator.clipboard?.writeText(input.value);
+      const btn = document.getElementById('copyLinkBtn');
+      btn.textContent = 'Copied!';
+      showToast('Request Money link copied to clipboard');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+      }, 2000);
+    }
+
+    function downloadReceipt() {
+      const total = getTotalAmount().toFixed(2);
+      const text = [
+        `INTERAC E-TRANSFER REQUEST MONEY RECEIPT`,
+        `Reference: #${state.requestId}`,
+        `Name: ${state.name}`,
+        `Canadian Phone: ${state.phone}`,
+        state.email ? `Email: ${state.email}` : null,
+        `Method: ${state.paymentMethod}`,
+        `Selections: ${state.opt1.title} | ${state.opt2.title} | ${state.opt3.title}`,
+        `Total Amount: $${total} CAD`,
+        `Payment Link: ${document.getElementById('paymentLinkInput').value}`
+      ].filter(Boolean).join('\n');
+
+      const blob = new Blob([text], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${state.requestId}-receipt.txt`;
+      a.click();
+      showToast('Receipt downloaded');
+    }
+
+    function confirmTransfer() {
+      const btn = document.getElementById('confirmTransferBtn');
+      btn.textContent = '✓ Request Sent';
+      btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
+      btn.classList.add('bg-emerald-600');
+      showToast(`Request #${state.requestId} dispatched to ${state.phone}`);
+    }
+
+    function editProfile() {
+      document.getElementById('optionsSection').classList.add('hidden');
+      document.getElementById('step0').classList.remove('hidden');
+      updateProgress(1, 'Welcome', 20);
+    }
+
+    function backToOptions() {
+      document.getElementById('paymentSection').classList.add('hidden');
+      document.getElementById('optionsSection').classList.remove('hidden');
+      updateProgress(3, 'Configure Options', 70);
+    }
+
+    function goBack() {
+      if (!document.getElementById('requestMoneySection').classList.contains('hidden')) {
+        document.getElementById('requestMoneySection').classList.add('hidden');
+        document.getElementById('paymentSection').classList.remove('hidden');
+        updateProgress(4, 'Payment Method', 85);
+      } else if (!document.getElementById('paymentSection').classList.contains('hidden')) {
+        backToOptions();
+      } else if (!document.getElementById('optionsSection').classList.contains('hidden')) {
+        editProfile();
+      }
+    }
+
+    function resetAll() {
+      state.opt1 = null;
+      state.opt2 = null;
+      state.opt3 = null;
+      state.paymentMethod = '';
+      updateWalletDisplay();
+      document.getElementById('option2Block').classList.add('hidden');
+      document.getElementById('option3Block').classList.add('hidden');
+      document.getElementById('requestMoneySection').classList.add('hidden');
+      document.getElementById('paymentSection').classList.add('hidden');
+      document.getElementById('step0').classList.remove('hidden');
+      const btn = document.getElementById('confirmTransferBtn');
+      btn.textContent = 'Complete Transfer';
+      btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
+      btn.classList.remove('bg-emerald-600');
+      updateProgress(1, 'Welcome', 20);
+    }
+
+    function toggleChat() {
+      document.getElementById('chatModal').classList.toggle('hidden');
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const box = document.getElementById('chatMessages');
+      box.innerHTML += `<div class="p-3 rounded-xl bg-slate-900 text-white ml-8">${text}</div>`;
+      input.value = '';
+      box.scrollTop = box.scrollHeight;
+
+      setTimeout(() => {
+        box.innerHTML += `<div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-slate-700 mr-6">Thanks! Once you pick your 3 options, select <strong>Interac e-Transfer® Request Money</strong> to generate your instant payment link.</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 600);
+    }
+  </script>
+</body>
+</html>
