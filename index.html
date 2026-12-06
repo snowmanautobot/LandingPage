@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quick Deposit &amp; Request Money — Canada</title>
+  <title>Quick Deposit &amp; Request Money — Vancouver, BC</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,14 +21,8 @@
       -webkit-font-smoothing: antialiased;
     }
     @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .animate-step {
       animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -63,7 +56,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
           </svg>
         </button>
-        <button onclick="toggleChat()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-50/80 hover:bg-slate-100 text-xs font-semibold text-slate-800 transition">
+        <button onclick="openLiveChat()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-50/80 hover:bg-slate-100 text-xs font-semibold text-slate-800 transition">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span>Live Chat</span>
         </button>
@@ -80,7 +73,7 @@
   </header>
 
   <!-- Main Container -->
-  <main class="max-w-md mx-auto px-4 pt-6 pb-20">
+  <main class="max-w-md mx-auto px-4 pt-6 pb-24">
 
     <!-- Progress Indicator -->
     <div class="mb-6">
@@ -93,26 +86,27 @@
       </div>
     </div>
 
-    <!-- STEP 0: Welcome & Canadian Contact Info -->
+    <!-- STEP 0: Welcome & Vancouver Contact Info -->
     <section id="step0" class="animate-step space-y-5">
       <div class="rounded-2xl bg-slate-50/70 border border-slate-200/80 p-5">
         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-semibold text-slate-600 mb-3">
           <span>❄️</span>
-          <span>Instant Canadian Portal</span>
+          <span>Vancouver, BC Portal</span>
         </div>
         <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Welcome! Let’s get started</h1>
         <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">
-          Enter your name and Canadian mobile number to configure your request and unlock payment options.
+          Enter your full name, Canadian phone number, and confirm your Vancouver address from the dropdown list to unlock options.
         </p>
       </div>
 
       <div class="space-y-4">
         <!-- Full Name -->
         <div>
-          <label for="userName" class="block text-xs font-semibold text-slate-700 mb-1.5">Your Name</label>
+          <label for="userName" class="block text-xs font-semibold text-slate-700 mb-1.5">Full Name</label>
           <input
             id="userName"
             type="text"
+            autocomplete="name"
             placeholder="e.g. Jordan Taylor"
             oninput="validateStep0()"
             class="w-full px-4 py-3.5 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/5 transition"
@@ -122,7 +116,7 @@
         <!-- Canadian Phone Number -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label for="userPhone" class="block text-xs font-semibold text-slate-700">Phone Number (Canada)</label>
+            <label for="userPhone" class="block text-xs font-semibold text-slate-700">Phone Number ()</label>
             <span id="phoneHint" class="text-[11px] font-medium text-slate-400">10 digits after +1</span>
           </div>
           <div class="relative flex items-center">
@@ -134,24 +128,56 @@
               id="userPhone"
               type="tel"
               inputmode="numeric"
-              placeholder="(416) 555-0199"
+              autocomplete="tel"
+              placeholder="(604) 555-0199"
               oninput="handlePhoneInput(this)"
               class="w-full pl-20 pr-4 py-3.5 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/5 transition"
             />
           </div>
         </div>
 
-        <!-- Optional Email for Interac e-Transfer -->
-        <div>
+        <!-- Vancouver Address with Autocomplete & Selection Confirmation -->
+        <div class="relative">
           <div class="flex items-center justify-between mb-1.5">
-            <label for="userEmail" class="block text-xs font-semibold text-slate-700">Email for Interac® Receipt <span class="text-slate-400 font-normal">(Optional)</span></label>
+            <label for="userAddress" class="block text-xs font-semibold text-slate-700">Address (Vancouver, BC)</label>
+            <span id="addressHint" class="text-[11px] font-medium text-slate-400">Select from dropdown</span>
           </div>
-          <input
-            id="userEmail"
-            type="email"
-            placeholder="name@example.ca"
-            class="w-full px-4 py-3.5 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/5 transition"
-          />
+
+          <div class="relative">
+            <input
+              id="userAddress"
+              type="text"
+              autocomplete="off"
+              placeholder="Start typing street address (e.g. 1055 W Georgia St)..."
+              oninput="handleAddressInput(this)"
+              onfocus="if(this.value.trim().length >= 3 && !state.addressConfirmed) handleAddressInput(this)"
+              class="w-full pl-4 pr-10 py-3.5 rounded-xl bg-white border border-slate-200 text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:border-slate-900 focus:ring-2 focus:ring-slate-900/5 transition"
+            />
+            <!-- Spinner / Clear / Check Icon -->
+            <div id="addressStatusIcon" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Autocomplete Suggestions Dropdown -->
+          <div id="addressDropdown" class="hidden absolute left-0 right-0 mt-1.5 z-40 rounded-2xl bg-white border border-slate-200 shadow-xl overflow-hidden max-h-60 overflow-y-auto"></div>
+
+          <!-- Confirmed Address Pill -->
+          <div id="confirmedAddressBox" class="hidden mt-2 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-start justify-between gap-2">
+            <div class="flex items-start gap-2">
+              <span class="text-emerald-600 font-bold text-xs mt-0.5">✓</span>
+              <div>
+                <p class="text-[11px] font-bold text-emerald-900 uppercase tracking-wide">Confirmed Vancouver Address</p>
+                <p id="confirmedAddressText" class="text-xs font-medium text-emerald-800 mt-0.5"></p>
+              </div>
+            </div>
+            <button type="button" onclick="clearAddressSelection()" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-950 underline shrink-0">
+              Change
+            </button>
+          </div>
         </div>
       </div>
 
@@ -170,13 +196,13 @@
 
     <!-- STEP 1..3: Cascading Options -->
     <section id="optionsSection" class="hidden space-y-6">
-      <!-- Greeting Chip -->
-      <div class="flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 border border-slate-200/80">
-        <div>
-          <p class="text-xs text-slate-500">Client Profile</p>
+      <div class="flex items-start justify-between gap-3 px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+        <div class="space-y-0.5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Verified Client</p>
           <p id="profileSummary" class="text-sm font-bold text-slate-900"></p>
+          <p id="profileAddressSummary" class="text-xs text-slate-500"></p>
         </div>
-        <button onclick="editProfile()" class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline underline-offset-2">
+        <button onclick="editProfile()" class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline underline-offset-2 shrink-0">
           Edit
         </button>
       </div>
@@ -209,9 +235,8 @@
       </div>
     </section>
 
-    <!-- STEP 4: Payment Method Selection (Snow-White Edition) -->
+    <!-- STEP 4: Single Payment Method Selection -->
     <section id="paymentSection" class="hidden animate-step space-y-5">
-      <!-- Order Summary Pill -->
       <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Request Summary</span>
@@ -227,33 +252,13 @@
       </div>
 
       <div>
-        <h2 class="text-xl font-extrabold text-slate-900">How would you like to deposit?</h2>
-        <p class="text-xs text-slate-500 mt-1">Select a Canadian payment method to generate your request.</p>
+        <h2 class="text-xl font-extrabold text-slate-900">Deposit Method</h2>
+        <p class="text-xs text-slate-500 mt-1">Confirm your Interac e-Transfer® Request Money deposit below.</p>
       </div>
 
-      <!-- Payment Method Cards -->
-      <div class="space-y-3">
-        <!-- 1. VISA -->
-        <button onclick="selectPaymentMethod('VISA Debit/Credit Card')" class="w-full snow-card rounded-2xl p-3.5 flex items-center justify-between text-left group">
-          <div class="flex items-center gap-3.5">
-            <div class="w-16 h-12 rounded-xl bg-slate-50 border border-slate-200/90 flex items-center justify-center shrink-0">
-              <span class="font-black italic tracking-tighter text-lg text-[#1A1F71]">VISA</span>
-            </div>
-            <div>
-              <div class="text-sm font-bold text-slate-900">Debit/Credit Card</div>
-              <div class="text-xs text-slate-500">VISA Card</div>
-              <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
-                Fastest
-              </span>
-            </div>
-          </div>
-          <svg class="w-5 h-5 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-          </svg>
-        </button>
-
-        <!-- 2. Interac e-Transfer Request Money (Recommended) -->
-        <button onclick="selectPaymentMethod('Interac e-Transfer® Request Money')" class="w-full snow-card rounded-2xl p-3.5 flex items-center justify-between text-left group ring-1 ring-slate-900/5">
+      <!-- Single Payment Method Card: Interac e-Transfer Request Money -->
+      <div>
+        <button onclick="selectPaymentMethod('Interac e-Transfer® Request Money')" class="w-full snow-card rounded-2xl p-4 flex items-center justify-between text-left group ring-1 ring-slate-900/5">
           <div class="flex items-center gap-3.5">
             <div class="w-16 h-12 rounded-xl bg-[#FDB813] flex flex-col items-center justify-center shrink-0 shadow-xs">
               <span class="text-[11px] font-extrabold text-slate-950 tracking-tight leading-none">Interac</span>
@@ -271,61 +276,6 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
           </svg>
         </button>
-
-        <!-- 3. Mastercard -->
-        <button onclick="selectPaymentMethod('Mastercard Debit/Credit Card')" class="w-full snow-card rounded-2xl p-3.5 flex items-center justify-between text-left group">
-          <div class="flex items-center gap-3.5">
-            <div class="w-16 h-12 rounded-xl bg-slate-50 border border-slate-200/90 flex items-center justify-center shrink-0">
-              <div class="flex items-center">
-                <span class="w-5 h-5 rounded-full bg-[#EB001B] inline-block"></span>
-                <span class="w-5 h-5 rounded-full bg-[#F79E1B]/90 -ml-2 inline-block"></span>
-              </div>
-            </div>
-            <div>
-              <div class="text-sm font-bold text-slate-900">Debit/Credit Card</div>
-              <div class="text-xs text-slate-500">Mastercard Card</div>
-            </div>
-          </div>
-          <svg class="w-5 h-5 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-          </svg>
-        </button>
-
-        <!-- 4. Apple Pay -->
-        <button onclick="selectPaymentMethod('Apple Pay')" class="w-full snow-card rounded-2xl p-3.5 flex items-center justify-between text-left group">
-          <div class="flex items-center gap-3.5">
-            <div class="w-16 h-12 rounded-xl bg-slate-50 border border-slate-200/90 flex items-center justify-center shrink-0">
-              <span class="text-sm font-bold text-slate-900 tracking-tight"> Pay</span>
-            </div>
-            <div>
-              <div class="text-sm font-bold text-slate-900">Apple Pay</div>
-              <div class="text-xs text-slate-500">Pay in one click</div>
-            </div>
-          </div>
-          <svg class="w-5 h-5 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-0.5 transition" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-          </svg>
-        </button>
-
-        <!-- 5. Interac Offline Bank Transfer -->
-        <button onclick="selectPaymentMethod('Interac e-Transfer® (Offline Bank Transfer)')" class="w-full snow-card rounded-2xl p-3.5 flex items-center justify-between text-left group">
-          <div class="flex items-center gap-3.5">
-            <div class="w-16 h-12 rounded-xl bg-[#FDB813] flex flex-col items-center justify-center shrink-0">
-              <span class="text-[11px] font-extrabold text-slate-950 tracking-tight leading-none">Interac</span>
-              <span class="text-[8px] font-bold text-slate-900/80 mt-0.5">e-Transfer</span>
-            </div>
-            <div>
-              <div class="text-sm font-bold text-slate-900">Interac e-Transfer®</div>
-              <div class="text-xs text-slate-500">Transfer funds via bank account</div>
-              <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                Offline bank transfer
-              </span>
-            </div>
-          </div>
-          <svg class="w-5 h-5 text-slate-400 group-hover:text-slate-900 group-hover:translate-x-0.5 transition shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-          </svg>
-        </button>
       </div>
     </section>
 
@@ -334,8 +284,8 @@
       <!-- Loader State -->
       <div id="transferLoader" class="rounded-2xl bg-slate-50 border border-slate-200 p-8 text-center space-y-3">
         <div class="w-10 h-10 mx-auto rounded-full border-2 border-slate-200 border-t-slate-900 animate-spin"></div>
-        <h3 class="text-base font-bold text-slate-900">Creating Request Money Transfer...</h3>
-        <p class="text-xs text-slate-500">Generating secure Canadian payment reference and linking your profile.</p>
+        <h3 class="text-base font-bold text-slate-900">Submitting Request Money Order...</h3>
+        <p class="text-xs text-slate-500">Registering your Vancouver request and dispatching confirmation.</p>
       </div>
 
       <!-- Active Request Money Receipt & Bank Portal -->
@@ -345,7 +295,7 @@
             <div>
               <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                Request Created
+                Request Registered
               </span>
               <h2 id="requestIdTitle" class="text-lg font-extrabold text-slate-900 mt-1.5">#REQ-84920</h2>
             </div>
@@ -355,33 +305,41 @@
             </div>
           </div>
 
+          <!-- Interac Notice Banner -->
+          <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs text-amber-950 space-y-1">
+            <div class="font-bold">Next Step: Interac e-Transfer® Request Money</div>
+            <p class="text-amber-900/90 leading-relaxed">
+              An official Interac e-Transfer® Request Money notice will be sent to <strong id="noticeTarget"></strong>. Select your bank below or copy your reference details.
+            </p>
+          </div>
+
           <!-- Details Grid -->
           <div class="space-y-2 text-xs">
             <div class="flex justify-between py-1">
-              <span class="text-slate-500">Recipient Name</span>
+              <span class="text-slate-500">Full Name</span>
               <span id="receiptName" class="font-semibold text-slate-900"></span>
             </div>
             <div class="flex justify-between py-1">
-              <span class="text-slate-500">Canadian Mobile</span>
+              <span class="text-slate-500">Canadian Phone</span>
               <span id="receiptPhone" class="font-semibold text-slate-900"></span>
             </div>
-            <div id="receiptEmailRow" class="hidden flex justify-between py-1">
-              <span class="text-slate-500">Email Notice</span>
-              <span id="receiptEmail" class="font-semibold text-slate-900"></span>
+            <div class="flex justify-between items-start gap-4 py-1">
+              <span class="text-slate-500 shrink-0">Vancouver Address</span>
+              <span id="receiptAddress" class="font-semibold text-slate-900 text-right"></span>
             </div>
             <div class="flex justify-between py-1">
-              <span class="text-slate-500">Selected Method</span>
+              <span class="text-slate-500">Payment Method</span>
               <span id="receiptMethod" class="font-semibold text-slate-900"></span>
             </div>
-            <div class="flex justify-between py-1">
-              <span class="text-slate-500">Package Selections</span>
+            <div class="flex justify-between items-start gap-4 py-1">
+              <span class="text-slate-500 shrink-0">Selections</span>
               <span id="receiptOptions" class="font-semibold text-slate-900 text-right"></span>
             </div>
           </div>
 
           <!-- Canadian Bank Selector -->
           <div class="pt-3 border-t border-slate-100">
-            <label class="block text-xs font-semibold text-slate-700 mb-2">Select Your Canadian Bank to Fulfill Request</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Your Canadian Bank</label>
             <div class="grid grid-cols-5 gap-1.5" id="bankButtons">
               <button onclick="selectBank(this, 'TD Canada Trust')" class="bank-btn py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-[11px] font-bold text-slate-800 transition">TD</button>
               <button onclick="selectBank(this, 'RBC Royal Bank')" class="bank-btn py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-[11px] font-bold text-slate-800 transition">RBC</button>
@@ -389,18 +347,18 @@
               <button onclick="selectBank(this, 'BMO')" class="bank-btn py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-[11px] font-bold text-slate-800 transition">BMO</button>
               <button onclick="selectBank(this, 'CIBC')" class="bank-btn py-2 px-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white text-[11px] font-bold text-slate-800 transition">CIBC</button>
             </div>
-            <p id="selectedBankText" class="text-[11px] text-slate-500 mt-2">Direct Interac® auto-deposit link ready.</p>
+            <p id="selectedBankText" class="text-[11px] text-slate-500 mt-2">Select your bank to log bank preference on your ticket.</p>
           </div>
 
-          <!-- Copyable Request Money Link -->
+          <!-- Copyable Reference ID -->
           <div class="pt-2">
-            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Request Money Payment Link</label>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Reference &amp; Summary Code</label>
             <div class="flex items-center gap-2">
               <input
                 id="paymentLinkInput"
                 type="text"
                 readonly
-                value="https://etransfer.interac.ca/req/CA-84920"
+                value=""
                 class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700 focus:outline-none"
               />
               <button onclick="copyPaymentLink()" id="copyLinkBtn" class="px-3.5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 shrink-0 transition">
@@ -414,8 +372,8 @@
             <button onclick="downloadReceipt()" class="py-3 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 transition">
               Download Receipt
             </button>
-            <button onclick="confirmTransfer()" id="confirmTransferBtn" class="py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white transition">
-              Complete Transfer
+            <button onclick="openLiveChat()" class="py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white transition">
+              Message Support
             </button>
           </div>
         </div>
@@ -428,25 +386,26 @@
 
   </main>
 
-  <!-- Live Chat Modal (Snow Theme) -->
+  <!-- Fallback Modal if Tawk.to ID is not configured yet -->
   <div id="chatModal" class="hidden fixed inset-0 z-50 bg-slate-900/25 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-2xl bg-white border border-slate-200 shadow-xl overflow-hidden animate-step">
       <div class="px-4 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span class="text-xs font-bold text-slate-900">Canadian Support Desk</span>
+          <span class="text-xs font-bold text-slate-900">Direct Support Message</span>
         </div>
-        <button onclick="toggleChat()" class="text-slate-400 hover:text-slate-800 text-sm font-bold">✕</button>
+        <button onclick="toggleFallbackChat()" class="text-slate-400 hover:text-slate-800 text-sm font-bold">✕</button>
       </div>
-      <div id="chatMessages" class="p-4 h-56 overflow-y-auto space-y-2.5 text-xs bg-white">
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-slate-700">
-          Hi there! Need help choosing your options or completing an Interac e-Transfer® Request Money deposit?
-        </div>
+      <div class="p-4 space-y-3 text-xs bg-white">
+        <p class="text-slate-600 leading-relaxed">
+          Send a direct message to our Vancouver support desk and we will reply right away:
+        </p>
+        <input id="supportContact" type="text" placeholder="Your +1 phone or email" class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-slate-900" />
+        <textarea id="supportMsg" rows="3" placeholder="How can we help you?" class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-slate-900"></textarea>
+        <button onclick="sendDirectSupportEmail()" id="supportSendBtn" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
+          Send Message
+        </button>
       </div>
-      <form onsubmit="sendChatMessage(event)" class="p-3 border-t border-slate-100 flex gap-2 bg-slate-50/50">
-        <input id="chatInput" type="text" placeholder="Type your question..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs focus:outline-none focus:border-slate-900" />
-        <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold">Send</button>
-      </form>
     </div>
   </div>
 
@@ -454,6 +413,31 @@
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
 
   <script>
+    // =========================================================================
+    // CONFIGURATION — PASTE YOUR FREE KEYS HERE (NO BACKEND SERVER REQUIRED)
+    // =========================================================================
+    const CONFIG = {
+      // 1. Get a free Access Key at https://web3forms.com (enter your email -> get key in 10 sec)
+      WEB3FORMS_ACCESS_KEY: 'YOUR_WEB3FORMS_ACCESS_KEY',
+
+      // 2. Get a free Live Chat widget at https://www.tawk.to (Property ID / Widget ID)
+      TAWKTO_PROPERTY_WIDGET_ID: 'YOUR_TAWKTO_PROPERTY_ID/YOUR_WIDGET_ID'
+    };
+    // =========================================================================
+
+    // Auto-load real Tawk.to Live Chat widget if configured
+    (function initTawkTo() {
+      if (!CONFIG.TAWKTO_PROPERTY_WIDGET_ID || CONFIG.TAWKTO_PROPERTY_WIDGET_ID.includes('YOUR_TAWKTO')) return;
+      window.Tawk_API = window.Tawk_API || {};
+      window.Tawk_LoadStart = new Date();
+      const s1 = document.createElement('script');
+      s1.async = true;
+      s1.src = `https://embed.tawk.to/${CONFIG.TAWKTO_PROPERTY_WIDGET_ID}`;
+      s1.charset = 'UTF-8';
+      s1.setAttribute('crossorigin', '*');
+      document.head.appendChild(s1);
+    })();
+
     const OPTIONS_DATA = {
       step1: [
         { id: 1, title: 'Option 1.1 — Starter Package', desc: 'Standard single-session configuration', price: 25 },
@@ -478,19 +462,23 @@
     const state = {
       name: '',
       phone: '',
-      email: '',
+      address: '',
+      addressConfirmed: false,
       opt1: null,
       opt2: null,
       opt3: null,
       paymentMethod: '',
+      bank: 'Not specified',
       requestId: ''
     };
+
+    let addressDebounceTimer = null;
 
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
       toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 2600);
+      setTimeout(() => toast.classList.add('hidden'), 2800);
     }
 
     function handlePhoneInput(input) {
@@ -501,18 +489,10 @@
       digits = digits.slice(0, 10);
 
       let formatted = '';
-      if (digits.length > 0) {
-        formatted = '(' + digits.slice(0, 3);
-      }
-      if (digits.length >= 3) {
-        formatted += ') ';
-      }
-      if (digits.length > 3) {
-        formatted += digits.slice(3, 6);
-      }
-      if (digits.length >= 6) {
-        formatted += '-' + digits.slice(6, 10);
-      }
+      if (digits.length > 0) formatted = '(' + digits.slice(0, 3);
+      if (digits.length >= 3) formatted += ') ';
+      if (digits.length > 3) formatted += digits.slice(3, 6);
+      if (digits.length >= 6) formatted += '-' + digits.slice(6, 10);
       input.value = formatted;
 
       const hint = document.getElementById('phoneHint');
@@ -523,15 +503,162 @@
         hint.textContent = `${digits.length}/10 digits after +1`;
         hint.className = 'text-[11px] font-medium text-slate-400';
       }
-
       validateStep0();
     }
+
+    // Vancouver & Metro Vancouver Address Autocomplete (OpenStreetMap Nominatim + Photon)
+    function handleAddressInput(input) {
+      const query = input.value.trim();
+
+      // Any manual edit resets confirmed flag until user picks from list
+      if (state.addressConfirmed && query !== state.address) {
+        state.addressConfirmed = false;
+        state.address = '';
+        document.getElementById('confirmedAddressBox').classList.add('hidden');
+        document.getElementById('addressHint').textContent = 'Select from dropdown';
+        document.getElementById('addressHint').className = 'text-[11px] font-medium text-amber-600';
+        setAddressIcon('pin');
+      }
+
+      validateStep0();
+
+      clearTimeout(addressDebounceTimer);
+      const dropdown = document.getElementById('addressDropdown');
+
+      if (query.length < 3) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      setAddressIcon('loading');
+      addressDebounceTimer = setTimeout(() => fetchVancouverAddresses(query), 320);
+    }
+
+    async function fetchVancouverAddresses(query) {
+      const dropdown = document.getElementById('addressDropdown');
+      try {
+        // Photon API biased strictly to Vancouver, BC coordinates (49.2827, -123.1207)
+        const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(query + ' Vancouver BC')}&lat=49.2827&lon=-123.1207&limit=6&lang=en`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        const allowedCities = ['vancouver', 'burnaby', 'richmond', 'coquitlam', 'port coquitlam', 'port moody', 'new westminster', 'north vancouver', 'west vancouver', 'surrey', 'delta', 'langley'];
+        const results = (data.features || [])
+          .map(f => {
+            const p = f.properties || {};
+            const streetPart = [p.housenumber, p.street || p.name].filter(Boolean).join(' ');
+            const cityPart = p.city || p.town || p.suburb || p.district || '';
+            const statePart = p.state || 'BC';
+            const postcode = p.postcode || '';
+            const fullLabel = [streetPart, cityPart, statePart, postcode].filter(Boolean).join(', ');
+            return {
+              streetPart,
+              cityPart,
+              postcode,
+              fullLabel,
+              country: (p.countrycode || '').toUpperCase()
+            };
+          })
+          .filter(item => {
+            if (!item.streetPart || item.country !== 'CA') return false;
+            const c = item.cityPart.toLowerCase();
+            return allowedCities.some(ac => c.includes(ac)) || item.fullLabel.toLowerCase().includes('vancouver');
+          });
+
+        setAddressIcon('pin');
+
+        if (results.length === 0) {
+          dropdown.innerHTML = `
+            <div class="p-3.5 text-xs text-slate-500">
+              No matching Vancouver address found. Try typing street number + street name (e.g. <em>1055 W Georgia St</em>).
+            </div>
+          `;
+          dropdown.classList.remove('hidden');
+          return;
+        }
+
+        dropdown.innerHTML = '';
+        results.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full px-4 py-3 text-left hover:bg-slate-50 border-b border-slate-100 last:border-b-0 flex items-start gap-2.5 transition';
+          btn.onclick = () => confirmVancouverAddress(item.fullLabel);
+          btn.innerHTML = `
+            <svg class="w-4 h-4 text-slate-400 mt-0.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            <div>
+              <div class="text-xs font-bold text-slate-900">${item.streetPart}</div>
+              <div class="text-[11px] text-slate-500">${[item.cityPart, 'BC', item.postcode].filter(Boolean).join(', ')}</div>
+            </div>
+          `;
+          dropdown.appendChild(btn);
+        });
+        dropdown.classList.remove('hidden');
+      } catch (e) {
+        setAddressIcon('pin');
+        dropdown.classList.add('hidden');
+      }
+    }
+
+    function confirmVancouverAddress(fullAddress) {
+      state.address = fullAddress;
+      state.addressConfirmed = true;
+
+      const input = document.getElementById('userAddress');
+      input.value = fullAddress;
+
+      document.getElementById('addressDropdown').classList.add('hidden');
+      document.getElementById('confirmedAddressText').textContent = fullAddress;
+      document.getElementById('confirmedAddressBox').classList.remove('hidden');
+
+      const hint = document.getElementById('addressHint');
+      hint.textContent = '✓ Address confirmed';
+      hint.className = 'text-[11px] font-semibold text-emerald-600';
+
+      setAddressIcon('check');
+      validateStep0();
+    }
+
+    function clearAddressSelection() {
+      state.address = '';
+      state.addressConfirmed = false;
+      const input = document.getElementById('userAddress');
+      input.value = '';
+      input.focus();
+      document.getElementById('confirmedAddressBox').classList.add('hidden');
+      document.getElementById('addressHint').textContent = 'Select from dropdown';
+      document.getElementById('addressHint').className = 'text-[11px] font-medium text-slate-400';
+      setAddressIcon('pin');
+      validateStep0();
+    }
+
+    function setAddressIcon(type) {
+      const box = document.getElementById('addressStatusIcon');
+      if (type === 'loading') {
+        box.innerHTML = `<div class="w-4 h-4 rounded-full border-2 border-slate-200 border-t-slate-800 animate-spin"></div>`;
+      } else if (type === 'check') {
+        box.innerHTML = `<span class="text-emerald-600 font-extrabold text-sm">✓</span>`;
+      } else {
+        box.innerHTML = `<svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`;
+      }
+    }
+
+    // Close dropdown if clicked outside
+    document.addEventListener('click', (e) => {
+      const dropdown = document.getElementById('addressDropdown');
+      const input = document.getElementById('userAddress');
+      if (dropdown && !dropdown.contains(e.target) && e.target !== input) {
+        dropdown.classList.add('hidden');
+      }
+    });
 
     function validateStep0() {
       const nameVal = document.getElementById('userName').value.trim();
       const phoneDigits = document.getElementById('userPhone').value.replace(/\D/g, '');
       const btn = document.getElementById('continueBtn');
-      btn.disabled = !(nameVal.length >= 2 && phoneDigits.length === 10);
+      btn.disabled = !(nameVal.length >= 2 && phoneDigits.length === 10 && state.addressConfirmed);
     }
 
     function updateProgress(stepNum, label, percent) {
@@ -539,11 +666,8 @@
       document.getElementById('stepPercent').textContent = `${percent}%`;
       document.getElementById('progressBar').style.width = `${percent}%`;
       const backBtn = document.getElementById('backBtn');
-      if (stepNum > 1) {
-        backBtn.classList.remove('hidden');
-      } else {
-        backBtn.classList.add('hidden');
-      }
+      if (stepNum > 1) backBtn.classList.remove('hidden');
+      else backBtn.classList.add('hidden');
     }
 
     function getTotalAmount() {
@@ -551,16 +675,15 @@
     }
 
     function updateWalletDisplay() {
-      const total = getTotalAmount();
-      document.getElementById('walletBalance').textContent = `$${total.toFixed(2)} CAD`;
+      document.getElementById('walletBalance').textContent = `$${getTotalAmount().toFixed(2)} CAD`;
     }
 
     function startOptions() {
       state.name = document.getElementById('userName').value.trim();
       state.phone = '+1 ' + document.getElementById('userPhone').value.trim();
-      state.email = document.getElementById('userEmail').value.trim();
 
       document.getElementById('profileSummary').textContent = `${state.name} · ${state.phone}`;
+      document.getElementById('profileAddressSummary').textContent = state.address;
       document.getElementById('step0').classList.add('hidden');
       document.getElementById('optionsSection').classList.remove('hidden');
       updateProgress(2, 'Configure Options', 40);
@@ -620,15 +743,13 @@
       state.opt3 = item;
       updateWalletDisplay();
       renderOptionGrid('step3', 'option3Grid', 'opt3', selectOption3);
-      setTimeout(() => {
-        openPaymentStep();
-      }, 220);
+      setTimeout(() => openPaymentStep(), 220);
     }
 
     function openPaymentStep() {
       document.getElementById('optionsSection').classList.add('hidden');
       document.getElementById('paymentSection').classList.remove('hidden');
-      updateProgress(4, 'Payment Method', 85);
+      updateProgress(4, 'Deposit Method', 85);
 
       const tagsContainer = document.getElementById('selectedSummaryTags');
       tagsContainer.innerHTML = [state.opt1, state.opt2, state.opt3]
@@ -639,7 +760,41 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function selectPaymentMethod(method) {
+    async function dispatchOrderToEmail(extraNote = '') {
+      if (!CONFIG.WEB3FORMS_ACCESS_KEY || CONFIG.WEB3FORMS_ACCESS_KEY === 'YOUR_WEB3FORMS_ACCESS_KEY') {
+        return { ok: false, reason: 'no_key' };
+      }
+      const total = getTotalAmount().toFixed(2);
+      const payload = {
+        access_key: CONFIG.WEB3FORMS_ACCESS_KEY,
+        subject: `New Request #${state.requestId} — $${total} CAD (${state.name})`,
+        from_name: 'Vancouver Deposit Portal',
+        Reference_ID: `#${state.requestId}`,
+        Full_Name: state.name,
+        Phone_Number: state.phone,
+        Confirmed_Vancouver_Address: state.address,
+        Payment_Method: state.paymentMethod,
+        Total_Amount_CAD: `$${total} CAD`,
+        Option_1: `${state.opt1.title} ($${state.opt1.price})`,
+        Option_2: `${state.opt2.title} ($${state.opt2.price})`,
+        Option_3: `${state.opt3.title} ($${state.opt3.price})`,
+        Selected_Bank: state.bank,
+        Note: extraNote || 'Submitted via Vancouver landing page'
+      };
+
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (err) {
+        return { ok: false, reason: 'network' };
+      }
+    }
+
+    async function selectPaymentMethod(method) {
       state.paymentMethod = method;
       state.requestId = 'REQ-' + Math.floor(10000 + Math.random() * 90000);
 
@@ -647,40 +802,36 @@
       document.getElementById('requestMoneySection').classList.remove('hidden');
       document.getElementById('transferLoader').classList.remove('hidden');
       document.getElementById('transferReady').classList.add('hidden');
-      updateProgress(5, 'Request Money', 100);
+      updateProgress(5, 'Request Dispatched', 100);
 
-      setTimeout(() => {
-        document.getElementById('transferLoader').classList.add('hidden');
-        document.getElementById('transferReady').classList.remove('hidden');
+      await dispatchOrderToEmail();
 
-        const total = getTotalAmount().toFixed(2);
-        document.getElementById('requestIdTitle').textContent = `#${state.requestId}`;
-        document.getElementById('finalAmountBadge').textContent = `$${total} CAD`;
-        document.getElementById('receiptName').textContent = state.name;
-        document.getElementById('receiptPhone').textContent = state.phone;
+      document.getElementById('transferLoader').classList.add('hidden');
+      document.getElementById('transferReady').classList.remove('hidden');
 
-        if (state.email) {
-          document.getElementById('receiptEmailRow').classList.remove('hidden');
-          document.getElementById('receiptEmail').textContent = state.email;
-        } else {
-          document.getElementById('receiptEmailRow').classList.add('hidden');
-        }
-
-        document.getElementById('receiptMethod').textContent = state.paymentMethod;
-        document.getElementById('receiptOptions').textContent = `${state.opt1.title.split('—')[0].trim()}, ${state.opt2.title.split('—')[0].trim()}, ${state.opt3.title.split('—')[0].trim()}`;
-        document.getElementById('paymentLinkInput').value = `https://etransfer.interac.ca/req/${state.requestId}?amt=${total}&cur=CAD`;
-      }, 1100);
+      const total = getTotalAmount().toFixed(2);
+      document.getElementById('requestIdTitle').textContent = `#${state.requestId}`;
+      document.getElementById('finalAmountBadge').textContent = `$${total} CAD`;
+      document.getElementById('noticeTarget').textContent = state.phone;
+      document.getElementById('receiptName').textContent = state.name;
+      document.getElementById('receiptPhone').textContent = state.phone;
+      document.getElementById('receiptAddress').textContent = state.address;
+      document.getElementById('receiptMethod').textContent = state.paymentMethod;
+      document.getElementById('receiptOptions').textContent = `${state.opt1.title.split('—')[0].trim()}, ${state.opt2.title.split('—')[0].trim()}, ${state.opt3.title.split('—')[0].trim()}`;
+      document.getElementById('paymentLinkInput').value = `${state.requestId} | $${total} CAD | ${state.phone}`;
     }
 
-    function selectBank(btn, bankName) {
+    async function selectBank(btn, bankName) {
+      state.bank = bankName;
       document.querySelectorAll('.bank-btn').forEach(b => {
         b.classList.remove('border-slate-900', 'bg-slate-900', 'text-white');
         b.classList.add('border-slate-200', 'bg-slate-50', 'text-slate-800');
       });
       btn.classList.remove('border-slate-200', 'bg-slate-50', 'text-slate-800');
       btn.classList.add('border-slate-900', 'bg-slate-900', 'text-white');
-      document.getElementById('selectedBankText').textContent = `Connected to ${bankName} Interac e-Transfer® gateway.`;
-      showToast(`${bankName} selected`);
+      document.getElementById('selectedBankText').textContent = `Bank noted: ${bankName}.`;
+      showToast(`${bankName} saved to ticket`);
+      await dispatchOrderToEmail(`Client selected bank: ${bankName}`);
     }
 
     function copyPaymentLink() {
@@ -688,25 +839,23 @@
       navigator.clipboard?.writeText(input.value);
       const btn = document.getElementById('copyLinkBtn');
       btn.textContent = 'Copied!';
-      showToast('Request Money link copied to clipboard');
-      setTimeout(() => {
-        btn.textContent = 'Copy';
-      }, 2000);
+      showToast('Reference copied to clipboard');
+      setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
     }
 
     function downloadReceipt() {
       const total = getTotalAmount().toFixed(2);
       const text = [
-        `INTERAC E-TRANSFER REQUEST MONEY RECEIPT`,
+        `VANCOUVER REQUEST MONEY RECEIPT`,
         `Reference: #${state.requestId}`,
-        `Name: ${state.name}`,
-        `Canadian Phone: ${state.phone}`,
-        state.email ? `Email: ${state.email}` : null,
+        `Full Name: ${state.name}`,
+        `Phone Number: ${state.phone}`,
+        `Confirmed Address: ${state.address}`,
         `Method: ${state.paymentMethod}`,
+        `Bank: ${state.bank}`,
         `Selections: ${state.opt1.title} | ${state.opt2.title} | ${state.opt3.title}`,
-        `Total Amount: $${total} CAD`,
-        `Payment Link: ${document.getElementById('paymentLinkInput').value}`
-      ].filter(Boolean).join('\n');
+        `Total Amount: $${total} CAD`
+      ].join('\n');
 
       const blob = new Blob([text], { type: 'text/plain' });
       const a = document.createElement('a');
@@ -716,12 +865,48 @@
       showToast('Receipt downloaded');
     }
 
-    function confirmTransfer() {
-      const btn = document.getElementById('confirmTransferBtn');
-      btn.textContent = '✓ Request Sent';
-      btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
-      btn.classList.add('bg-emerald-600');
-      showToast(`Request #${state.requestId} dispatched to ${state.phone}`);
+    function openLiveChat() {
+      if (window.Tawk_API && typeof window.Tawk_API.maximize === 'function') {
+        window.Tawk_API.maximize();
+      } else {
+        document.getElementById('supportContact').value = state.phone || '';
+        document.getElementById('chatModal').classList.remove('hidden');
+      }
+    }
+
+    function toggleFallbackChat() {
+      document.getElementById('chatModal').classList.toggle('hidden');
+    }
+
+    async function sendDirectSupportEmail() {
+      const contact = document.getElementById('supportContact').value.trim();
+      const message = document.getElementById('supportMsg').value.trim();
+      if (!message) {
+        showToast('Please type a message first');
+        return;
+      }
+      const btn = document.getElementById('supportSendBtn');
+      btn.textContent = 'Sending...';
+      btn.disabled = true;
+
+      if (CONFIG.WEB3FORMS_ACCESS_KEY && CONFIG.WEB3FORMS_ACCESS_KEY !== 'YOUR_WEB3FORMS_ACCESS_KEY') {
+        await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            access_key: CONFIG.WEB3FORMS_ACCESS_KEY,
+            subject: `Live Support Message from ${contact || 'Visitor'}`,
+            Contact: contact || 'Not provided',
+            Message: message
+          })
+        });
+      }
+
+      btn.textContent = 'Send Message';
+      btn.disabled = false;
+      document.getElementById('supportMsg').value = '';
+      toggleFallbackChat();
+      showToast('Message sent to support!');
     }
 
     function editProfile() {
@@ -740,7 +925,7 @@
       if (!document.getElementById('requestMoneySection').classList.contains('hidden')) {
         document.getElementById('requestMoneySection').classList.add('hidden');
         document.getElementById('paymentSection').classList.remove('hidden');
-        updateProgress(4, 'Payment Method', 85);
+        updateProgress(4, 'Deposit Method', 85);
       } else if (!document.getElementById('paymentSection').classList.contains('hidden')) {
         backToOptions();
       } else if (!document.getElementById('optionsSection').classList.contains('hidden')) {
@@ -753,38 +938,14 @@
       state.opt2 = null;
       state.opt3 = null;
       state.paymentMethod = '';
+      state.bank = 'Not specified';
       updateWalletDisplay();
       document.getElementById('option2Block').classList.add('hidden');
       document.getElementById('option3Block').classList.add('hidden');
       document.getElementById('requestMoneySection').classList.add('hidden');
       document.getElementById('paymentSection').classList.add('hidden');
       document.getElementById('step0').classList.remove('hidden');
-      const btn = document.getElementById('confirmTransferBtn');
-      btn.textContent = 'Complete Transfer';
-      btn.classList.add('bg-slate-900', 'hover:bg-slate-800');
-      btn.classList.remove('bg-emerald-600');
       updateProgress(1, 'Welcome', 20);
-    }
-
-    function toggleChat() {
-      document.getElementById('chatModal').classList.toggle('hidden');
-    }
-
-    function sendChatMessage(e) {
-      e.preventDefault();
-      const input = document.getElementById('chatInput');
-      const text = input.value.trim();
-      if (!text) return;
-
-      const box = document.getElementById('chatMessages');
-      box.innerHTML += `<div class="p-3 rounded-xl bg-slate-900 text-white ml-8">${text}</div>`;
-      input.value = '';
-      box.scrollTop = box.scrollHeight;
-
-      setTimeout(() => {
-        box.innerHTML += `<div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-slate-700 mr-6">Thanks! Once you pick your 3 options, select <strong>Interac e-Transfer® Request Money</strong> to generate your instant payment link.</div>`;
-        box.scrollTop = box.scrollHeight;
-      }, 600);
     }
   </script>
 </body>
